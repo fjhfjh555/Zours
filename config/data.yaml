@@ -1,0 +1,85 @@
+# data.yaml - 统一数据选择配置
+# 所有阶段的数据来源在此一处配置，各 stage config 引用此文件
+
+# ======================== 数据源路径 ========================
+sources:
+  # MAWI 无标签数据 (Stage 1 预训练 + Stage 3 背景约束)
+  mawi:
+    dir: "../tfusion/data/mawi"
+    files:                              # 选择哪些 MAWI 文件
+      - "20230101_F.json"               # ~565MB, 主力预训练数据
+      # - "20200101_G.json"            # ~70MB, 可选补充
+    max_flows: null                     # null=全部, 或设整数限制
+
+  # CIC-IDS2017 有标签数据 (Stage 2/3 训练 + 评测)
+  cicids2017:
+    processed_json: "save/processed/cicids2017_tuesday.json"
+    label_csv: "D:/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv"
+    pcap: "D:/Tuesday-WorkingHours-cicids2017.pcap"
+
+  # tFusion 攻击类别数据 (可选，用于增强 Stage 2)
+  tfusion_attacks:
+    dir: "../tfusion/data"
+    enabled: false                      # 设 true 则额外加载
+    categories:                         # 选择哪些攻击类别
+      - malware                         # 恶意软件流量
+      - bruteforce                      # 暴力破解
+      # - web                           # Web攻击
+      # - misc                          # 杂项
+      # - application                   # 应用层
+    max_per_category: 5000              # 每类最多加载样本数
+
+
+# ======================== 数据划分策略 ========================
+split:
+  # CIC-IDS2017 划分比例
+  train_ratio: 0.6
+  val_ratio: 0.2
+  test_ratio: 0.2                      # 自动 = 1 - train - val
+
+  # 划分方式
+  strategy: "stratified"               # stratified(按类别分层) 或 random
+  seed: 42
+
+  # 样本平衡: 控制训练集中 benign:malicious 的比例
+  balance:
+    enabled: true
+    benign_to_malicious: 1.0           # 1:1 完全平衡 (benign 与恶意样本数量相等)
+    max_benign: null                    # null=按比例截取, 或设整数上限
+    max_malicious: null                 # null=保留全部恶意样本
+
+
+# ======================== 各阶段数据用量 ========================
+stage_usage:
+  stage1_pretrain:
+    mawi:
+      pre_train_ratio: 0.2             # 使用 MAWI 中前 20% 数据做预训练
+      contrast_batch_size: 64
+
+  stage2_adversarial:
+    cicids:
+      usage: "train_split"             # 使用 CIC-IDS2017 的 train 划分
+    mawi:
+      usage: "background"              # MAWI 作为背景约束
+      ratio: 0.3                       # 占每批次 30%
+    evasion:
+      attacks: ["random_delaying", "random_padding", "front_injection", "wtfpad_injection", "dfd_injection"]
+      intensity: 0.3
+      malicious_evasion_ratio: 1.0     # 每个 malicious 样本都生成一份 evasion
+
+  stage3_calibration:
+    cicids:
+      usage: "train_split"
+    mawi:
+      usage: "background"
+      ratio: 0.2
+    evasion:
+      ratio: 0.4                       # 40% 的恶意样本附带 evasion 版本
+      intensity: 0.3
+
+  evaluation:
+    cicids:
+      usage: "test_split"              # 只用 test 划分评估
+    evasion:
+      attacks: ["random_delaying", "random_padding", "front_injection", "wtfpad_injection", "dfd_injection"]
+      intensities: [0.1, 0.3, 0.5]    # 每种攻击测 3 个强度

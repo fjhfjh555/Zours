@@ -1,0 +1,50 @@
+data:
+  cicids_json: save/processed/cicids2017_friday_merged.json
+  clean_benign_ratio: 0.2
+  clean_malicious_ratio: 0.25
+  evasion_malicious_ratio: 0.0
+  mawi_dir: ../tfusion/data/mawi
+  mawi_ratio: 0.3
+  num_workers: 4
+  segment_len: 100
+evasion:
+  attacks:
+  - random_delaying
+  - random_padding
+  - front_injection
+  - wtfpad_injection
+  - dfd_injection
+  default_intensity: 0.3
+  intensity_levels:
+  - 0.1
+  - 0.3
+  - 0.5
+  - 0.7
+  online_generation: true
+ewc:
+  fisher_batch_size: 32
+  fisher_samples: 500
+loss:
+  acp_weight: 1.0
+  cls_weight: 0.8
+  evasion_cls_weight: 0.0
+  hard_negative_mining: true
+  ipc_mawi_weight: 0.3
+  temperature: 0.07
+model:
+  d_model: 128
+  dropout: 0.1
+  ffn_dim: 512
+  n_heads: 4
+  n_layers: 2
+  projection_dim: 128
+  stage1_checkpoint: save/stage1/stage1_best.pt
+save:
+  log_dir: save/logs/stage2
+  model_dir: save/stage2
+training:
+  batch_size: 32
+  epochs: 40
+  lr: 0.0005
+  scheduler: cosine
+  weight_decay: 0.0001

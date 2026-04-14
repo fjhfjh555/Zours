@@ -1,0 +1,41 @@
+# Stage 1: MAWI Unsupervised Multimodal Pretraining
+# Learn general multimodal traffic representations
+
+data:
+  mawi_dir: "../tfusion/data/mawi"       # MAWI JSON data directory
+  data_tag: "20230101_F"                 # Primary MAWI dataset
+  segment_len: 100                       # Packets per flow (truncate/pad)
+  pre_train_ratio: 0.2                   # Fraction of benign flows for pretraining
+  contrast_batch_size: 64                # Batch size for contrastive learning
+  num_workers: 4
+
+model:
+  d_model: 128                           # Hidden dimension
+  n_layers: 2                            # Transformer layers
+  n_heads: 4                             # Attention heads
+  ffn_dim: 512                           # Feed-forward dimension
+  dropout: 0.1
+  seq_vocab_size: 4500                   # Packet embedding vocab
+  seq_feature_dim: 2                     # [info_code, time_pos]
+  nonseq_feature_dim: 6                  # Flow-level features
+  interact_feature_dim: 12               # Host interaction features
+  projection_dim: 128                    # Contrastive projection dim
+  max_len: 100                           # Max sequence length
+
+training:
+  epochs: 15
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine                      # cosine annealing
+  warmup_steps: 500
+
+loss:
+  mpp_weight: 0.4                        # Masked Packet Prediction
+  cmp_weight: 0.3                        # Cross-Modal Prediction
+  ipc_weight: 0.3                        # IP-Contrastive Learning
+  mask_ratio: 0.15                       # Ratio of packets to mask
+  temperature: 0.07                      # Contrastive temperature
+
+save:
+  model_dir: "save/stage1"
+  log_dir: "save/logs/stage1"

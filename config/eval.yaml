@@ -1,0 +1,38 @@
+data:
+  balance:
+    benign_to_malicious: 1.0
+    enabled: true
+    seed: 42
+  batch_size: 64
+  cicids_json: save/processed/cicids2017_friday_merged.json
+  num_workers: 4
+  segment_len: 100
+evaluation:
+  scenarios:
+  - clean
+  - evasion
+evasion:
+  attacks:
+  - random_delaying
+  - random_padding
+  - front_injection
+  - wtfpad_injection
+  - dfd_injection
+  intensity_levels:
+  - 0.1
+  - 0.3
+  - 0.5
+metrics:
+- precision
+- recall
+- f1
+model:
+  checkpoint: save/stage3/stage3_best.pt
+  d_model: 128
+  dropout: 0.1
+  ffn_dim: 512
+  n_heads: 4
+  n_layers: 2
+output:
+  figures_dir: save/figures
+  results_dir: save/results
